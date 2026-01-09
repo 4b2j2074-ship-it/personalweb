@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORIGINS | 完整導航概念設計</title>
+    <style>
+        /* CSS Reset and Basic Styles */
+        body {
+            font-family: Arial, "Microsoft YaHei", "微軟正黑體", sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* 主頂部欄位 (包含 ORIGINS 和 搜尋按鈕) */
+        .main-top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: white;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 1001; /* 確保在內容區塊之上 */
+        }
+
+        .origins-logo {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 5px;
+            color: #4a8d3e; /* 綠色，作為主菜單的觸發點 */
+            cursor: pointer;
+        }
+
+        .search-trigger {
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        /* 導航列樣式 (先前設計的六個子頁面導航) */
+        .origins-nav {
+            display: flex;
+            justify-content: center;
+            background-color: white;
+            border-bottom: 1px solid #ccc;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 54px; /* 位於主頂部欄位之下 */
+            z-index: 1000;
+        }
+
+        .origins-nav a {
+            padding: 15px 30px;
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            white-space: nowrap;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .origins-nav a.active {
+            color: #4a8d3e;
+            font-weight: bold;
+        }
+
+        .origins-nav a.active::after {
+            content: '';
+            position: absolute;
+            left: 15px;
+            right: 15px;
+            bottom: 0;
+            height: 3px;
+            background-color: #4a8d3e;
+        }
+
+        /* 內容區塊管理 */
+        .content-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .content-section {
+            display: none;
+            min-height: 80vh;
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* 圖片和標題基礎樣式 */
+        .section-title {
+            text-align: center;
+            font-size: 28px;
+            padding: 40px 0;
+            font-weight: normal;
+        }
+
+        .full-width-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        /* ------------------------------------ */
+        /* 彈出式全螢幕菜單 (ORIGINS封面７) 樣式 */
+        /* ------------------------------------ */
+        #main-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #799a80; /* 綠色背景 */
+            color: white;
+            z-index: 2000; /* 確保在所有東西之上 */
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #main-menu.active {
+            display: flex;
+        }
+
+        #main-menu .origins-logo {
+            color: white;
+            margin-bottom: 60px;
+            cursor: default;
+        }
+
+        #main-menu .search-trigger {
+            color: white;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 20px;
+        }
+
+        #main-menu a {
+            color: white;
+            text-decoration: none;
+            font-size: 24px;
+            padding: 15px 0;
+            transition: opacity 0.3s;
+        }
+
+        #main-menu a:hover {
+            opacity: 0.8;
+        }
+
+        /* ------------------------------------ */
+        /* 獨立頁面樣式 (搜尋/登入/訂單) */
+        /* ------------------------------------ */
+
+        /* 搜尋頁面 (ORIGINS搜尋８) */
+        #search-page {
+            background-color: #f7ffe4; /* 淺黃綠色背景 */
+            text-align: center;
+            padding-top: 20vh;
+        }
+        #search-page .origins-logo {
+            color: #4a8d3e;
+            font-size: 48px;
+            margin-bottom: 30px;
+        }
+        #search-input {
+            width: 70%;
+            max-width: 500px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+        #search-page .search-trigger {
+             font-size: 24px;
+             color: #333;
+        }
+
+        /* 登入/註冊頁面 (ORIGINS會員登入９) */
+        #login-register-page .header-bar {
+            background-color: #799a80;
+            color: white;
+            padding: 10px;
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .login-form-container {
+            max-width: 400px;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+        }
+        .tab-bar {
+            display: flex;
+            text-align: center;
+            border-bottom: 1px solid #ccc;
+        }
+        .tab-bar > div {
+            flex: 1;
+            padding: 15px 0;
+            cursor: pointer;
+        }
+        .tab-bar .active-tab {
+            font-weight: bold;
+            border-bottom: 3px solid #4a8d3e;
+        }
+        .login-fields {
+            padding: 30px;
+        }
+        .login-fields input[type="text"], .login-fields input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+        }
+        .forgot-password {
+            font-size: 14px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        .login-button {
+            width: 100%;
+            padding: 15px;
+            background-color: #799a80;
+            color: white;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* 訂單查詢頁面 (ORIGINS訂單查詢 10) */
+        #order-query-page .header-bar {
+            background-color: #799a80;
+            color: white;
+            padding: 10px;
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .query-container {
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+            padding-top: 10vh;
+        }
+        .query-container h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .query-container p {
+            margin-bottom: 30px;
+        }
+        #order-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 30px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+        }
+        .query-button {
+            width: 100%;
+            padding: 15px;
+            background-color: #799a80;
+            color: white;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-top-header">
+        <span class="origins-logo" onclick="showPage('main-menu')">ORIGINS</span>
+        <span class="search-trigger" onclick="showPage('search-page')">搜尋</span>
+    </div>
+
+    <div class="origins-nav" id="main-nav-bar">
+        <a href="javascript:void(0);" class="nav-link active" data-target="new-products">新品上市</a>
+        <a href="javascript:void(0);" class="nav-link" data-target="bestsellers">熱銷排行</a>
+        <a href="javascript:void(0);" class="nav-link" data-target="skincare">護膚</a>
+        <a href="javascript:void(0);" class="nav-link" data-target="member">會員優惠</a>
+        <a href="javascript:void(0);" class="nav-link" data-target="consultation">保養諮詢</a>
+        <a href="javascript:void(0);" class="nav-link" data-target="about-us">關於我們</a>
+    </div>
+
+    <div id="main-menu">
+        <span class="origins-logo" onclick="showPage('main-menu')">ORIGINS</span>
+        <a href="javascript:void(0);" onclick="showMainSection('new-products')">新品上市</a>
+        <a href="javascript:void(0);" onclick="showMainSection('bestsellers')">熱銷排行</a>
+        <a href="javascript:void(0);" onclick="showMainSection('skincare')">護膚</a>
+        <a href="javascript:void(0);" onclick="showMainSection('member')">會員優惠</a>
+        <a href="javascript:void(0);" onclick="showMainSection('consultation')">保養諮詢</a>
+        <a href="javascript:void(0);" onclick="showMainSection('about-us')">關於我們</a>
+        <a href="javascript:void(0);" onclick="showPage('login-register-page')">會員註冊/登入</a>
+        <a href="javascript:void(0);" onclick="showPage('order-query-page')">訂單查詢</a>
+        <span class="search-trigger" onclick="showPage('search-page')">搜尋</span>
+    </div>
+
+    <div id="search-page" class="content-section">
+        <div class="origins-logo">ORIGINS</div>
+        <input type="text" id="search-input" placeholder="請輸入文字內容...." >
+        <span class="search-trigger">搜尋</span>
+    </div>
+
+    <div id="login-register-page" class="content-section">
+        <div class="header-bar">ORIGINS</div>
+        <div class="query-container">
+            <div class="login-form-container">
+                <div class="tab-bar">
+                    <div class="active-tab" id="login-tab">登入</div>
+                    <div id="register-tab">註冊</div>
+                </div>
+                <div class="login-fields">
+                    <input type="text" placeholder="電子郵件">
+                    <input type="password" placeholder="密碼">
+                    <div class="forgot-password">忘記密碼?</div>
+                    <button class="login-button">登入</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="order-query-page" class="content-section">
+        <div class="header-bar">ORIGINS</div>
+        <div class="query-container">
+            <h2>查詢我的訂單</h2>
+            <p>查詢及追蹤您的訂單狀態輸入您的訂單編號即可查看訂單狀態！</p>
+            <input type="text" id="order-input" placeholder="訂單編號">
+            <button class="query-button">查詢訂單</button>
+        </div>
+    </div>
+
+    <div class="content-wrapper" id="main-content-area">
+
+        <div id="new-products" class="content-section active">
+            <h2 class="section-title">新品上市</h2>
+            <img src="新品優惠_工作區域 1.jpg" alt="新品上市頁面內容" class="full-width-image">
+        </div>
+
+        <div id="bestsellers" class="content-section">
+            <h2 class="section-title">熱銷保養品推薦</h2>
+            <img src="熱銷排行_工作區域 1.jpg" alt="熱銷排行頁面內容" class="full-width-image">
+        </div>
+
+        <div id="skincare" class="content-section">
+            <h2 class="section-title">解決您的困擾</h2>
+            <img src="設計概念圖-護膚3_工作區域 1.jpg" alt="護膚頁面內容" class="full-width-image">
+        </div>
+
+        <div id="member" class="content-section">
+            <h2 class="section-title">點數兌換貨</h2>
+            <img src="設計概念圖-會員優惠4_工作區域 1.jpg" alt="會員優惠頁面內容" class="full-width-image">
+        </div>
+
+        <div id="consultation" class="content-section">
+            <h2 class="section-title">保養知識專欄</h2>
+            <img src="設計概念圖-保養諮詢5_工作區域 1.jpg" alt="保養諮詢頁面內容" class="full-width-image">
+        </div>
+
+        <div id="about-us" class="content-section">
+            <h2 class="section-title">關於我們</h2>
+            <img src="設計概念圖-關於我們6_工作區域 1.jpg" alt="關於我們頁面內容" class="full-width-image">
+        </div>
+
+    </div>
+    
+    <script>
+        const MAIN_PAGES = ['new-products', 'bestsellers', 'skincare', 'member', 'consultation', 'about-us'];
+        const STANDALONE_PAGES = ['main-menu', 'search-page', 'login-register-page', 'order-query-page'];
+
+        // 顯示特定的頁面 (適用於所有 10 個頁面)
+        function showPage(targetId) {
+            // 隱藏所有內容區塊和獨立頁面
+            const allSections = document.querySelectorAll('.content-section, #main-menu');
+            allSections.forEach(section => section.classList.remove('active'));
+            
+            // 隱藏主導航列和內容區塊容器
+            document.getElementById('main-nav-bar').style.display = 'none';
+            document.getElementById('main-content-area').style.display = 'none';
+
+            // 顯示目標頁面
+            const target = document.getElementById(targetId);
+            if (target) {
+                target.classList.add('active');
+            }
+            
+            // 如果目標是主頁面群組，則顯示主導航列和內容區塊容器
+            if (MAIN_PAGES.includes(targetId)) {
+                document.getElementById('main-nav-bar').style.display = 'flex';
+                document.getElementById('main-content-area').style.display = 'block';
+                // 更新主導航列的 active 狀態
+                updateMainNavActive(targetId);
+            }
+
+            // 如果目標是主選單，確保它是全螢幕菜單
+            if (targetId === 'main-menu') {
+                target.classList.add('active');
+            }
+            
+            // 滾動到頂部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 專門用於從主選單進入六個主頁面時的操作
+        function showMainSection(targetId) {
+            showPage(targetId); // 顯示主頁面內容
+            document.getElementById('main-menu').classList.remove('active'); // 關閉菜單
+            updateMainNavActive(targetId);
+        }
+
+        // 更新六個主頁面的導航列的 active 狀態
+        function updateMainNavActive(targetId) {
+            const navLinks = document.querySelectorAll('#main-nav-bar .nav-link');
+            navLinks.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-target') === targetId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // 顯示目標內容
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(targetId).classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 預設顯示新品上市
+            showPage('new-products'); 
+
+            // 處理六個主頁面的導航點擊
+            const mainNavLinks = document.querySelectorAll('#main-nav-bar .nav-link');
+            mainNavLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('data-target');
+                    showPage(targetId);
+                });
+            });
+
+            // 初始化：隱藏主菜單（它應該只在點擊 ORIGINS 時顯示）
+            document.getElementById('main-menu').classList.remove('active');
+        });
+    </script>
+
+</body>
+</html>
